@@ -15,7 +15,7 @@
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
-    "@okendo/shopify-hydrogen": "^2.6.2",
+    "@okendo/shopify-hydrogen": "^2.7.0",
     "@shopify/hydrogen": "2026.4.2",
     "graphql": "^16.10.0",
     "graphql-tag": "^2.12.6",

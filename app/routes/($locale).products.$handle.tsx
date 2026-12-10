@@ -1,5 +1,5 @@
 import {redirect, useLoaderData} from 'react-router';
-import type {Route} from './+types/products.$handle';
+import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
   Analytics,
@@ -8,22 +8,30 @@ import {
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
-import {OkendoReviews, OkendoStarRating} from '@okendo/shopify-hydrogen';
+import {
+  getOkendoQueryVariables,
+  OkendoReviews,
+  OkendoReviewsJsonLd,
+  OkendoReviewsKeywords,
+  OkendoReviewsSummary,
+  OkendoStarRating,
+} from '@okendo/shopify-hydrogen';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
-  OKENDO_PRODUCT_REVIEWS_FRAGMENT,
-  OKENDO_PRODUCT_STAR_RATING_FRAGMENT,
+  OKENDO_PRODUCT_REVIEWS_FRAGMENT_VUE3_LOCALISED,
+  OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3,
 } from '~/lib/fragments';
+import {getLocaleFromRequest} from '~/lib/i18n';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
     {title: `Hydrogen | ${data?.product.title ?? ''}`},
     {
       rel: 'canonical',
-      href: `/products/${data?.product.handle}`,
+      href: data?.productUrl,
     },
   ];
 };
@@ -52,7 +60,11 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   const [{product}] = await Promise.all([
     storefront.query(PRODUCT_QUERY, {
-      variables: {handle, selectedOptions: getSelectedProductOptions(request)},
+      variables: {
+        handle,
+        selectedOptions: getSelectedProductOptions(request),
+        ...getOkendoQueryVariables(storefront),
+      },
     }),
     // Add other queries here, so that they are loaded in parallel
   ]);
@@ -64,8 +76,11 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
+  const {origin} = new URL(request.url);
+
   return {
     product,
+    productUrl: `${origin}${getLocaleFromRequest(request).pathPrefix}/products/${product.handle}`,
   };
 }
 
@@ -82,7 +97,7 @@ function loadDeferredData({context, params}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product} = useLoaderData<typeof loader>();
+  const {product, productUrl} = useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -101,6 +116,9 @@ export default function Product() {
   });
 
   const {title, descriptionHtml} = product;
+  const hasMultipleVariants = product.options.some(
+    ({optionValues}) => optionValues.length > 1,
+  );
 
   return (
     <>
@@ -111,7 +129,7 @@ export default function Product() {
           <OkendoStarRating
             className="mb-4"
             productId={product.id}
-            okendoStarRatingSnippet={product.okendoStarRatingSnippet}
+            okendoOnSiteWidgets={product.okendoOnSiteWidgets}
           />
           <ProductPrice
             price={selectedVariant?.price}
@@ -130,6 +148,14 @@ export default function Product() {
           <br />
           <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
           <br />
+          <OkendoReviewsSummary
+            productId={product.id}
+            okendoOnSiteWidgets={product.okendoOnSiteWidgets}
+          />
+          <OkendoReviewsKeywords
+            productId={product.id}
+            okendoOnSiteWidgets={product.okendoOnSiteWidgets}
+          />
         </div>
         <Analytics.ProductView
           data={{
@@ -150,7 +176,14 @@ export default function Product() {
 
       <OkendoReviews
         productId={product.id}
-        okendoReviewsSnippet={product.okendoReviewsSnippet}
+        okendoOnSiteWidgets={product.okendoOnSiteWidgets}
+        okendoOnSiteWidgetsLocalised={product.okendoOnSiteWidgetsLocalised}
+      />
+      <OkendoReviewsJsonLd
+        productUrl={productUrl}
+        productType={hasMultipleVariants ? 'ProductGroup' : 'Product'}
+        okendoOnSiteWidgets={product.okendoOnSiteWidgets}
+        okendoOnSiteWidgetsLocalised={product.okendoOnSiteWidgetsLocalised}
       />
     </>
   );
@@ -194,8 +227,8 @@ const PRODUCT_VARIANT_FRAGMENT = `#graphql
 ` as const;
 
 const PRODUCT_FRAGMENT = `#graphql
-  ${OKENDO_PRODUCT_STAR_RATING_FRAGMENT}
-  ${OKENDO_PRODUCT_REVIEWS_FRAGMENT}
+  ${OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3}
+  ${OKENDO_PRODUCT_REVIEWS_FRAGMENT_VUE3_LOCALISED}
   fragment Product on Product {
     id
     title
@@ -243,6 +276,7 @@ const PRODUCT_QUERY = `#graphql
     $country: CountryCode
     $handle: String!
     $language: LanguageCode
+    $okendoLocaleKey: String!
     $selectedOptions: [SelectedOptionInput!]!
   ) @inContext(country: $country, language: $language) {
     product(handle: $handle) {

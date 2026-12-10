@@ -1,6 +1,6 @@
 import {Await, useLoaderData, Link} from 'react-router';
 import {OkendoReviewsCarousel} from '@okendo/shopify-hydrogen';
-import type {Route} from './+types/_index';
+import type {Route} from './+types/($locale)._index';
 import {Suspense} from 'react';
 import {Image} from '@shopify/hydrogen';
 import type {
@@ -9,7 +9,8 @@ import type {
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {MockShopNotice} from '~/components/MockShopNotice';
-import {OKENDO_PRODUCT_STAR_RATING_FRAGMENT} from '~/lib/fragments';
+import {OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3} from '~/lib/fragments';
+import {useLocalisedPath} from '~/lib/i18n';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Hydrogen | Home'}];
@@ -77,12 +78,13 @@ function FeaturedCollection({
 }: {
   collection: FeaturedCollectionFragment;
 }) {
+  const localisedPath = useLocalisedPath();
   if (!collection) return null;
   const image = collection?.image;
   return (
     <Link
       className="featured-collection"
-      to={`/collections/${collection.handle}`}
+      to={localisedPath(`/collections/${collection.handle}`)}
     >
       {image && (
         <div className="featured-collection-image">
@@ -151,7 +153,7 @@ const FEATURED_COLLECTION_QUERY = `#graphql
 ` as const;
 
 const RECOMMENDED_PRODUCTS_QUERY = `#graphql
-  ${OKENDO_PRODUCT_STAR_RATING_FRAGMENT}
+  ${OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3}
   fragment RecommendedProduct on Product {
     id
     title

@@ -5,8 +5,9 @@ import {
   Outlet,
   useLoaderData,
 } from 'react-router';
-import type {Route} from './+types/account';
+import type {Route} from './+types/($locale).account';
 import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
+import {useLocalisedPath} from '~/lib/i18n';
 
 export function shouldRevalidate() {
   return true;
@@ -56,6 +57,7 @@ export default function AccountLayout() {
 }
 
 function AccountMenu() {
+  const localisedPath = useLocalisedPath();
   function isActiveStyle({
     isActive,
     isPending,
@@ -71,15 +73,15 @@ function AccountMenu() {
 
   return (
     <nav role="navigation">
-      <NavLink to="/account/orders" style={isActiveStyle}>
+      <NavLink to={localisedPath('/account/orders')} style={isActiveStyle}>
         Orders &nbsp;
       </NavLink>
       &nbsp;|&nbsp;
-      <NavLink to="/account/profile" style={isActiveStyle}>
+      <NavLink to={localisedPath('/account/profile')} style={isActiveStyle}>
         &nbsp; Profile &nbsp;
       </NavLink>
       &nbsp;|&nbsp;
-      <NavLink to="/account/addresses" style={isActiveStyle}>
+      <NavLink to={localisedPath('/account/addresses')} style={isActiveStyle}>
         &nbsp; Addresses &nbsp;
       </NavLink>
       &nbsp;|&nbsp;

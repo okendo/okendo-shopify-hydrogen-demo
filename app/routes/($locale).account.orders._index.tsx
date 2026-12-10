@@ -4,7 +4,7 @@ import {
   useNavigation,
   useSearchParams,
 } from 'react-router';
-import type {Route} from './+types/account.orders._index';
+import type {Route} from './+types/($locale).account.orders._index';
 import {useRef} from 'react';
 import {
   Money,
@@ -23,6 +23,7 @@ import type {
   OrderItemFragment,
 } from 'customer-accountapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {useLocalisedPath} from '~/lib/i18n';
 
 type OrdersLoaderData = {
   customer: CustomerOrdersFragment;
@@ -93,6 +94,7 @@ function OrdersTable({
 }
 
 function EmptyOrders({hasFilters = false}: {hasFilters?: boolean}) {
+  const localisedPath = useLocalisedPath();
   return (
     <div>
       {hasFilters ? (
@@ -100,7 +102,7 @@ function EmptyOrders({hasFilters = false}: {hasFilters?: boolean}) {
           <p>No orders found matching your search.</p>
           <br />
           <p>
-            <Link to="/account/orders">Clear filters →</Link>
+            <Link to={localisedPath('/account/orders')}>Clear filters →</Link>
           </p>
         </>
       ) : (
@@ -108,7 +110,7 @@ function EmptyOrders({hasFilters = false}: {hasFilters?: boolean}) {
           <p>You haven&apos;t placed any orders yet.</p>
           <br />
           <p>
-            <Link to="/collections">Start Shopping →</Link>
+            <Link to={localisedPath('/collections')}>Start Shopping →</Link>
           </p>
         </>
       )}
@@ -200,11 +202,12 @@ function OrderSearchForm({
 }
 
 function OrderItem({order}: {order: OrderItemFragment}) {
+  const localisedPath = useLocalisedPath();
   const fulfillmentStatus = flattenConnection(order.fulfillments)[0]?.status;
   return (
     <>
       <fieldset>
-        <Link to={`/account/orders/${btoa(order.id)}`}>
+        <Link to={localisedPath(`/account/orders/${btoa(order.id)}`)}>
           <strong>#{order.number}</strong>
         </Link>
         <p>{new Date(order.processedAt).toDateString()}</p>
@@ -214,7 +217,9 @@ function OrderItem({order}: {order: OrderItemFragment}) {
         <p>{order.financialStatus}</p>
         {fulfillmentStatus && <p>{fulfillmentStatus}</p>}
         <Money data={order.totalPrice} />
-        <Link to={`/account/orders/${btoa(order.id)}`}>View Order →</Link>
+        <Link to={localisedPath(`/account/orders/${btoa(order.id)}`)}>
+          View Order →
+        </Link>
       </fieldset>
       <br />
     </>

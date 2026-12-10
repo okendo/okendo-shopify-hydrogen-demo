@@ -1,6 +1,7 @@
 import {useLoaderData, Link} from 'react-router';
-import type {Route} from './+types/policies._index';
+import type {Route} from './+types/($locale).policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
+import {useLocalisedPath} from '~/lib/i18n';
 
 export async function loader({context}: Route.LoaderArgs) {
   const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
@@ -22,6 +23,7 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 
 export default function Policies() {
+  const localisedPath = useLocalisedPath();
   const {policies} = useLoaderData<typeof loader>();
 
   return (
@@ -30,7 +32,9 @@ export default function Policies() {
       <div>
         {policies.map((policy) => (
           <fieldset key={policy.id}>
-            <Link to={`/policies/${policy.handle}`}>{policy.title}</Link>
+            <Link to={localisedPath(`/policies/${policy.handle}`)}>
+              {policy.title}
+            </Link>
           </fieldset>
         ))}
       </div>

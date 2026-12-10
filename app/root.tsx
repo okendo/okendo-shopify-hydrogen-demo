@@ -9,11 +9,13 @@ import {
   Meta,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
 import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {getLocaleFromPathname} from '~/lib/i18n';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
@@ -34,6 +36,13 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 
   // revalidate when manually revalidating via useRevalidator
   if (currentUrl.toString() === nextUrl.toString()) return true;
+
+  if (
+    getLocaleFromPathname(currentUrl.pathname) !==
+    getLocaleFromPathname(nextUrl.pathname)
+  ) {
+    return true;
+  }
 
   // Defaulting to no revalidation for root loader data to improve performance.
   // When using this feature, you risk your UI getting out of sync with your server.
@@ -143,15 +152,17 @@ function loadDeferredData({context}: Route.LoaderArgs) {
     okendoProviderData: getOkendoProviderData({
       context,
       subscriberId: '<your-okendo-subscriber-id>',
+      language: context.storefront.i18n.language,
     }),
   };
 }
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
+  const {language} = getLocaleFromPathname(useLocation().pathname);
 
   return (
-    <html lang="en">
+    <html lang={language.replace('_', '-').toLowerCase()}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -179,7 +190,10 @@ export default function App() {
   }
 
   return (
-    <OkendoProvider okendoProviderData={data.okendoProviderData}>
+    <OkendoProvider
+      okendoProviderData={data.okendoProviderData}
+      widgetVersion="vue3"
+    >
       <Analytics.Provider
         cart={data.cart}
         shop={data.shop}

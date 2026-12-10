@@ -1,8 +1,9 @@
 import {useLoaderData, Link} from 'react-router';
-import type {Route} from './+types/collections._index';
+import type {Route} from './+types/($locale).collections._index';
 import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {useLocalisedPath} from '~/lib/i18n';
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -71,11 +72,12 @@ function CollectionItem({
   collection: CollectionFragment;
   index: number;
 }) {
+  const localisedPath = useLocalisedPath();
   return (
     <Link
       className="collection-item"
       key={collection.id}
-      to={`/collections/${collection.handle}`}
+      to={localisedPath(`/collections/${collection.handle}`)}
       prefetch="intent"
     >
       {collection?.image && (

@@ -1,6 +1,7 @@
 import {Suspense} from 'react';
 import {Await, NavLink} from 'react-router';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
+import {useLocalisedPath} from '~/lib/i18n';
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -41,6 +42,7 @@ function FooterMenu({
   primaryDomainUrl: FooterProps['header']['shop']['primaryDomain']['url'];
   publicStoreDomain: string;
 }) {
+  const localisedPath = useLocalisedPath();
   return (
     <nav className="footer-menu" role="navigation">
       {(menu || FALLBACK_FOOTER_MENU).items.map((item) => {
@@ -50,7 +52,7 @@ function FooterMenu({
           item.url.includes('myshopify.com') ||
           item.url.includes(publicStoreDomain) ||
           item.url.includes(primaryDomainUrl)
-            ? new URL(item.url).pathname
+            ? localisedPath(new URL(item.url).pathname)
             : item.url;
         const isExternal = !url.startsWith('/');
         return isExternal ? (

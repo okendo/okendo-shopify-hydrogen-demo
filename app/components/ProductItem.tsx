@@ -40,7 +40,7 @@ export function ProductItem({
       <OkendoStarRating
         className="mb-2"
         productId={product.id}
-        okendoStarRatingSnippet={product.okendoStarRatingSnippet}
+        okendoOnSiteWidgets={product.okendoOnSiteWidgets}
       />
       <small>
         <Money data={product.priceRange.minVariantPrice} />
