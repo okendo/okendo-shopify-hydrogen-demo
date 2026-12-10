@@ -97,7 +97,7 @@ function loadDeferredData({context, params}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product, productUrl} = useLoaderData<typeof loader>();
+  const {product} = useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -180,7 +180,7 @@ export default function Product() {
         okendoOnSiteWidgetsLocalised={product.okendoOnSiteWidgetsLocalised}
       />
       <OkendoReviewsJsonLd
-        productUrl={productUrl}
+        productHandle={product.handle}
         productType={hasMultipleVariants ? 'ProductGroup' : 'Product'}
         okendoOnSiteWidgets={product.okendoOnSiteWidgets}
         okendoOnSiteWidgetsLocalised={product.okendoOnSiteWidgetsLocalised}
