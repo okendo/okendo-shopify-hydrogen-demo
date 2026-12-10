@@ -1,11 +1,11 @@
 import {redirect, useLoaderData} from 'react-router';
-import type {Route} from './+types/collections.$handle';
+import type {Route} from './+types/($locale).collections.$handle';
 import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
-import {OKENDO_PRODUCT_STAR_RATING_FRAGMENT} from '~/lib/fragments';
+import {OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3} from '~/lib/fragments';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
@@ -98,7 +98,7 @@ export default function Collection() {
 }
 
 const PRODUCT_ITEM_FRAGMENT = `#graphql
-  ${OKENDO_PRODUCT_STAR_RATING_FRAGMENT}
+  ${OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3}
   fragment MoneyProductItem on MoneyV2 {
     amount
     currencyCode

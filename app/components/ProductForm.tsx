@@ -7,6 +7,7 @@ import type {
 import {AddToCartButton} from './AddToCartButton';
 import {useAside} from './Aside';
 import type {ProductFragment} from 'storefrontapi.generated';
+import {useLocalisedPath} from '~/lib/i18n';
 
 export function ProductForm({
   productOptions,
@@ -15,6 +16,7 @@ export function ProductForm({
   productOptions: MappedProductOptions[];
   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
 }) {
+  const localisedPath = useLocalisedPath();
   const navigate = useNavigate();
   const {open} = useAside();
   return (
@@ -51,7 +53,9 @@ export function ProductForm({
                       prefetch="intent"
                       preventScrollReset
                       replace
-                      to={`/products/${handle}?${variantUriQuery}`}
+                      to={localisedPath(
+                        `/products/${handle}?${variantUriQuery}`,
+                      )}
                       style={{
                         border: selected
                           ? '1px solid black'

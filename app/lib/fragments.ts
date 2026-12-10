@@ -241,23 +241,30 @@ export const FOOTER_QUERY = `#graphql
   ${MENU_FRAGMENT}
 ` as const;
 
-export const OKENDO_PRODUCT_STAR_RATING_FRAGMENT = `#graphql
+export const OKENDO_PRODUCT_STAR_RATING_FRAGMENT_VUE3 = `#graphql
   fragment OkendoStarRatingSnippet on Product {
-    okendoStarRatingSnippet: metafield(
+    okendoOnSiteWidgets: metafield(
       namespace: "app--1576377--reviews"
-      key: "star_rating_snippet"
+      key: "on_site_widgets"
     ) {
       value
     }
   }
 ` as const;
 
-export const OKENDO_PRODUCT_REVIEWS_FRAGMENT = `#graphql
+export const OKENDO_PRODUCT_REVIEWS_FRAGMENT_VUE3_LOCALISED = `#graphql
   fragment OkendoReviewsSnippet on Product {
-    okendoReviewsSnippet: metafield(
+    okendoOnSiteWidgets: metafield(
       namespace: "app--1576377--reviews"
-      key: "reviews_widget_snippet"
+      key: "on_site_widgets"
     ) {
+      value
+    }
+    okendoOnSiteWidgetsLocalised: metafield(
+      namespace: "app--1576377--reviews"
+      key: $okendoLocaleKey
+    ) {
+      key
       value
     }
   }
